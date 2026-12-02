@@ -1,0 +1,80 @@
+﻿<Window x:Class="MercaPOS.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:MercaPOS.Desktop.ViewModels"
+        xmlns:views="clr-namespace:MercaPOS.Desktop.Views"
+        Title="MercaPOS — Votre commerce, notre priorité."
+        Width="1280"
+        Height="800"
+        MinWidth="1024"
+        MinHeight="680"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBackgroundBrush}"
+        PreviewMouseDown="Window_UserActivity"
+        PreviewKeyDown="Window_UserActivity">
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:LoginViewModel}">
+            <views:LoginView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ShellViewModel}">
+            <views:ShellView />
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <ContentControl Content="{Binding CurrentViewModel}" />
+
+        <!-- Overlay de verrouillage de session (inactivité ou verrouillage manuel) -->
+        <Grid Background="#CC0F223D"
+              Visibility="{Binding IsLocked, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Border Style="{StaticResource CardBorderStyle}"
+                    Width="400"
+                    Padding="32"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
+                <StackPanel>
+                    <Border Width="48" Height="48" CornerRadius="12" Background="{StaticResource SoftOrangeBgBrush}" HorizontalAlignment="Center" Margin="0,0,0,14">
+                        <Path Data="{StaticResource LockIcon}"
+                              Stroke="{StaticResource OrangeBrush}"
+                              StrokeThickness="2"
+                              Width="22" Height="22"
+                              Stretch="Uniform"
+                              HorizontalAlignment="Center"
+                              VerticalAlignment="Center" />
+                    </Border>
+
+                    <TextBlock Text="Session verrouillée"
+                               Style="{StaticResource PageTitleStyle}"
+                               FontSize="20"
+                               HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding LockedUsername, StringFormat='Opérateur : {0}'}"
+                               Style="{StaticResource SubtitleTextStyle}"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,20" />
+
+                    <TextBlock Text="Mot de passe pour déverrouiller" Style="{StaticResource FieldLabelStyle}" />
+                    <PasswordBox x:Name="UnlockPasswordBox"
+                                 Style="{StaticResource ModernPasswordBoxStyle}"
+                                 PasswordChanged="UnlockPasswordBox_PasswordChanged"
+                                 KeyDown="UnlockPasswordBox_KeyDown"
+                                 Margin="0,0,0,12" />
+
+                    <TextBlock Text="{Binding UnlockErrorMessage}"
+                               Foreground="{StaticResource RedBrush}"
+                               FontSize="13"
+                               Margin="0,0,0,12"
+                               Visibility="{Binding UnlockErrorMessage, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+
+                    <Button Style="{StaticResource PrimaryButtonStyle}"
+                            Content="Déverrouiller"
+                            Command="{Binding UnlockCommand}"
+                            Margin="0,0,0,10" />
+
+                    <Button Style="{StaticResource SecondaryButtonStyle}"
+                            Content="Changer de compte"
+                            Command="{Binding SwitchAccountCommand}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

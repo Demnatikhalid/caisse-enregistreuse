@@ -1,0 +1,39 @@
+# .NET / Visual Studio / Rider / VS Code
+bin/
+obj/
+out/
+publish/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# SQLite local databases & backups
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+backups/
+logs/
+
+# Secrets & certificates
+*.pfx
+*.key
+*.pem
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

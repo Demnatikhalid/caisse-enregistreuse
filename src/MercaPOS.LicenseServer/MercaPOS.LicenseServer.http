@@ -1,0 +1,6 @@
+@MercaPOS.LicenseServer_HostAddress = http://localhost:5062
+
+GET {{MercaPOS.LicenseServer_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

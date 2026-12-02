@@ -1,0 +1,103 @@
+<UserControl x:Class="MercaPOS.Desktop.Views.Modules.StoreSettingsModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border Style="{StaticResource CardBorderStyle}" MaxWidth="920" HorizontalAlignment="Left">
+            <StackPanel>
+                <TextBlock Text="Identité du commerce &amp; paramètres régionaux" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,18" />
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="16" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Grid.Column="0">
+                        <TextBlock Text="Nom du commerce" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding StoreName, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="0" Grid.Column="2">
+                        <TextBlock Text="Slogan" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Slogan, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="2" Grid.Column="0">
+                        <TextBlock Text="Adresse" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Address, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2" Grid.Column="2">
+                        <TextBlock Text="Téléphone" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Grid.Column="0">
+                        <TextBlock Text="Secteur d'activité" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox ItemsSource="{Binding Sectors}" SelectedItem="{Binding Sector}" MinHeight="42" VerticalContentAlignment="Center" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="4" Grid.Column="2">
+                        <TextBlock Text="Mentions légales (ICE / IF / RC)" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding LegalInfo, UpdateSourceTrigger=PropertyChanged}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="6" Grid.Column="0">
+                        <TextBlock Text="Devise &amp; Symbole (Maroc par défaut)" Style="{StaticResource FieldLabelStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding CurrencyCode}" />
+                            <TextBox Grid.Column="2" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding CurrencySymbol}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="6" Grid.Column="2">
+                        <TextBlock Text="TVA configurable (%)" Style="{StaticResource FieldLabelStyle}" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox Grid.Column="0" Content="TVA active" IsChecked="{Binding IsVatEnabled}" VerticalAlignment="Center" />
+                            <TextBox Grid.Column="2" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding DefaultVatRate}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="8" Grid.Column="0">
+                        <TextBlock Text="Timeout d'inactivité (minutes)" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding InactivityTimeoutMinutes}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="8" Grid.Column="2">
+                        <TextBlock Text="Tentatives max avant verrouillage" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding MaxFailedLoginAttempts}" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Margin="0,24,0,0">
+                    <TextBlock Text="{Binding StatusMessage}"
+                               VerticalAlignment="Center"
+                               FontSize="13.5"
+                               Foreground="{StaticResource GreenBrush}" />
+                    <Button Style="{StaticResource SuccessButtonStyle}"
+                            Content="Enregistrer les paramètres"
+                            Command="{Binding SaveCommand}"
+                            HorizontalAlignment="Right" />
+                </Grid>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

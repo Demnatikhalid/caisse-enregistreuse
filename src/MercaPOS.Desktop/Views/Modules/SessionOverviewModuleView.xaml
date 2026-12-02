@@ -1,0 +1,43 @@
+<UserControl x:Class="MercaPOS.Desktop.Views.Modules.SessionOverviewModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" VerticalAlignment="Top">
+            <StackPanel>
+                <TextBlock Text="Informations de session" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,16" />
+
+                <TextBlock Text="Opérateur connecté" Style="{StaticResource FieldLabelStyle}" />
+                <TextBlock Text="{Binding FullName}" Style="{StaticResource BodyTextStyle}" FontWeight="SemiBold" Margin="0,0,0,12" />
+
+                <TextBlock Text="Identifiant" Style="{StaticResource FieldLabelStyle}" />
+                <TextBlock Text="{Binding Username}" Style="{StaticResource BodyTextStyle}" Margin="0,0,0,12" />
+
+                <TextBlock Text="Rôle attribué" Style="{StaticResource FieldLabelStyle}" />
+                <TextBlock Text="{Binding RoleName}" Style="{StaticResource BodyTextStyle}" Margin="0,0,0,12" />
+
+                <TextBlock Text="Poste Windows" Style="{StaticResource FieldLabelStyle}" />
+                <TextBlock Text="{Binding MachineName}" Style="{StaticResource BodyTextStyle}" Margin="0,0,0,12" />
+
+                <TextBlock Text="Ouverture de session" Style="{StaticResource FieldLabelStyle}" />
+                <TextBlock Text="{Binding SessionStartedAt}" Style="{StaticResource BodyTextStyle}" />
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Grid.Row="0" Text="Permissions actives sur cette session" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,14" />
+                <ListBox Grid.Row="1" ItemsSource="{Binding Permissions}" BorderBrush="{StaticResource BorderSubtleBrush}" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,44 @@
+<UserControl x:Class="MercaPOS.Desktop.Views.Modules.AuditLogModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource CardBorderStyle}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="Journal d'activité et de sécurité" Style="{StaticResource SectionTitleStyle}" />
+                    <TextBlock Text="Historique immuable des connexions, verrouillages, modifications et accès refusés."
+                               Style="{StaticResource SubtitleTextStyle}" />
+                </StackPanel>
+                <Button Style="{StaticResource SecondaryButtonStyle}"
+                        Content="Actualiser"
+                        Command="{Binding RefreshCommand}"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Center" />
+            </Grid>
+
+            <DataGrid Grid.Row="1"
+                      ItemsSource="{Binding Entries}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      BorderBrush="{StaticResource BorderSubtleBrush}"
+                      BorderThickness="1"
+                      RowHeight="36">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Date (UTC)" Binding="{Binding OccurredAtUtc, StringFormat='{}{0:dd/MM/yyyy HH:mm:ss}'}" Width="155" />
+                    <DataGridTextColumn Header="Utilisateur" Binding="{Binding Username}" Width="120" />
+                    <DataGridTextColumn Header="Action" Binding="{Binding Action}" Width="150" />
+                    <DataGridTextColumn Header="Objet" Binding="{Binding TargetObject}" Width="165" />
+                    <DataGridTextColumn Header="Résultat" Binding="{Binding Outcome}" Width="90" />
+                    <DataGridTextColumn Header="Détails" Binding="{Binding Details}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
+        </Grid>
+    </Border>
+</UserControl>
