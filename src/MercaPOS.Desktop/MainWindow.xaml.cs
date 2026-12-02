@@ -1,6 +1,8 @@
 ﻿using System.ComponentModel;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Threading;
 using MercaPOS.Desktop.ViewModels;
 
@@ -11,12 +13,22 @@ public partial class MainWindow : Window
     private readonly MainWindowViewModel _viewModel;
     private readonly DispatcherTimer _timer;
 
+    [DllImport("user32.dll")]
+    private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+    [DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    private const int SwShowNormal = 1;
+
     public MainWindow(MainWindowViewModel viewModel)
     {
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = _viewModel;
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+
+        AdaptToWorkArea();
 
         _timer = new DispatcherTimer
         {
@@ -25,10 +37,44 @@ public partial class MainWindow : Window
         _timer.Tick += async (_, _) => await _viewModel.TickAsync();
         Loaded += async (_, _) =>
         {
+            EnsureVisibleForeground();
             await _viewModel.InitializeAsync();
             _timer.Start();
         };
         Closed += (_, _) => _timer.Stop();
+    }
+
+    private void AdaptToWorkArea()
+    {
+        var workArea = SystemParameters.WorkArea;
+        if (workArea.Width > 0 && workArea.Height > 0)
+        {
+            Width = Math.Min(1280, Math.Max(MinWidth, workArea.Width * 0.9));
+            Height = Math.Min(800, Math.Max(MinHeight, workArea.Height * 0.9));
+            Left = workArea.Left + Math.Max(0, (workArea.Width - Width) / 2);
+            Top = workArea.Top + Math.Max(0, (workArea.Height - Height) / 2);
+        }
+    }
+
+    public void EnsureVisibleForeground()
+    {
+        ShowInTaskbar = true;
+        Visibility = Visibility.Visible;
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
+        {
+            ShowWindow(hwnd, SwShowNormal);
+            SetForegroundWindow(hwnd);
+        }
+
+        Topmost = true;
+        Activate();
+        Topmost = false;
     }
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
