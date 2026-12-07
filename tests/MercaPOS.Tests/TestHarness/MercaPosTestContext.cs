@@ -1,8 +1,12 @@
 using MercaPOS.Application;
 using MercaPOS.Application.Interfaces;
+using MercaPOS.Desktop.ViewModels;
+using MercaPOS.Desktop.ViewModels.Modules;
 using MercaPOS.Domain.Interfaces;
 using MercaPOS.Infrastructure;
 using MercaPOS.Infrastructure.Persistence;
+using MercaPOS.Licensing.Interfaces;
+using MercaPOS.Licensing.Services;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,11 +20,25 @@ public sealed class FakeClock : IClock
     public void Advance(TimeSpan delta) => UtcNow = UtcNow.Add(delta);
 }
 
+internal sealed class SharedConnectionDbContextFactory : IDbContextFactory<MercaPosDbContext>
+{
+    private readonly DbContextOptions<MercaPosDbContext> _options;
+
+    public SharedConnectionDbContextFactory(SqliteConnection connection)
+    {
+        _options = new DbContextOptionsBuilder<MercaPosDbContext>()
+            .UseSqlite(connection)
+            .Options;
+    }
+
+    public MercaPosDbContext CreateDbContext() => new(_options);
+}
+
 public sealed class MercaPosTestContext : IAsyncDisposable
 {
     private readonly SqliteConnection _connection;
     public ServiceProvider Services { get; }
-    public FakeClock Clock { get; } = new();
+    public FakeClock Clock { get; }
 
     private MercaPosTestContext(SqliteConnection connection, ServiceProvider services, FakeClock clock)
     {
@@ -37,19 +55,21 @@ public sealed class MercaPosTestContext : IAsyncDisposable
         var clock = new FakeClock();
         var services = new ServiceCollection();
 
-        services.AddDbContext<MercaPosDbContext>(opt => opt.UseSqlite(connection));
         services.AddMercaPosInfrastructure("Data Source=:memory:");
         services.AddMercaPosApplication();
 
-        // Remplace le DbContext et l'horloge par la connexion mémoire partagée et FakeClock.
-        services.AddScoped(_ =>
-        {
-            var options = new DbContextOptionsBuilder<MercaPosDbContext>()
-                .UseSqlite(connection)
-                .Options;
-            return new MercaPosDbContext(options);
-        });
+        var factory = new SharedConnectionDbContextFactory(connection);
+        services.AddSingleton<IDbContextFactory<MercaPosDbContext>>(factory);
+        services.AddScoped(_ => factory.CreateDbContext());
         services.AddSingleton<IClock>(clock);
+        services.AddSingleton<ILicenseStatusProvider, LocalLicenseStatusProvider>();
+
+        services.AddTransient<EmployeesModuleViewModel>();
+        services.AddTransient<StoreSettingsModuleViewModel>();
+        services.AddTransient<AuditLogModuleViewModel>();
+        services.AddTransient<SessionOverviewModuleViewModel>();
+        services.AddTransient<DiagnosticsModuleViewModel>();
+        services.AddSingleton<MainWindowViewModel>();
 
         var provider = services.BuildServiceProvider();
 
@@ -69,7 +89,8 @@ public sealed class MercaPosTestContext : IAsyncDisposable
     public IAuditService Audit => Services.GetRequiredService<IAuditService>();
     public INavigationCatalogService Navigation => Services.GetRequiredService<INavigationCatalogService>();
     public ICurrentSessionContext Session => Services.GetRequiredService<ICurrentSessionContext>();
-    public MercaPosDbContext Db => Services.GetRequiredService<MercaPosDbContext>();
+    public MainWindowViewModel MainWindowVm => Services.GetRequiredService<MainWindowViewModel>();
+    public MercaPosDbContext Db => Services.GetRequiredService<IDbContextFactory<MercaPosDbContext>>().CreateDbContext();
 
     public async ValueTask DisposeAsync()
     {

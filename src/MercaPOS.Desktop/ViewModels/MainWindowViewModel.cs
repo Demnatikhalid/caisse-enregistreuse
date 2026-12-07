@@ -9,6 +9,7 @@ public partial class MainWindowViewModel : ObservableObject
 {
     private readonly IAuthService _authService;
     private readonly ICurrentSessionContext _sessionContext;
+    private readonly SemaphoreSlim _activityGate = new(1, 1);
 
     public LoginViewModel LoginViewModel { get; }
     public ShellViewModel ShellViewModel { get; }
@@ -62,33 +63,65 @@ public partial class MainWindowViewModel : ObservableObject
 
     public async Task TickAsync()
     {
-        if (IsAuthenticated)
+        if (!IsAuthenticated)
         {
-            ShellViewModel.UpdateClockDisplay();
-            if (!IsLocked)
+            return;
+        }
+
+        ShellViewModel.UpdateClockDisplay();
+        if (IsLocked || !await _activityGate.WaitAsync(0))
+        {
+            return;
+        }
+
+        try
+        {
+            var timedOut = await _authService.CheckAndEnforceInactivityTimeoutAsync();
+            if (timedOut)
             {
-                var timedOut = await _authService.CheckAndEnforceInactivityTimeoutAsync();
-                if (timedOut)
-                {
-                    OnSessionLocked();
-                }
+                OnSessionLocked();
             }
+        }
+        finally
+        {
+            _activityGate.Release();
         }
     }
 
-    public Task RegisterUserActivityAsync() =>
-        IsAuthenticated && !IsLocked
-            ? _authService.TouchActivityAsync()
-            : Task.CompletedTask;
+    public async Task RegisterUserActivityAsync()
+    {
+        if (!IsAuthenticated || IsLocked || !await _activityGate.WaitAsync(0))
+        {
+            return;
+        }
+
+        try
+        {
+            await _authService.TouchActivityAsync();
+        }
+        finally
+        {
+            _activityGate.Release();
+        }
+    }
 
     private async void OnLoginSucceeded()
     {
-        IsAuthenticated = true;
-        IsLocked = false;
-        UnlockPassword = string.Empty;
-        UnlockErrorMessage = string.Empty;
-        await ShellViewModel.LoadForCurrentSessionAsync();
-        CurrentViewModel = ShellViewModel;
+        try
+        {
+            IsAuthenticated = true;
+            IsLocked = false;
+            UnlockPassword = string.Empty;
+            UnlockErrorMessage = string.Empty;
+            await ShellViewModel.LoadForCurrentSessionAsync();
+            CurrentViewModel = ShellViewModel;
+        }
+        catch (Exception ex)
+        {
+            IsAuthenticated = false;
+            CurrentViewModel = LoginViewModel;
+            LoginViewModel.ErrorMessage = $"Erreur de chargement de l'espace : {ex.Message}";
+        }
     }
 
     private void OnSessionLocked()
@@ -101,12 +134,19 @@ public partial class MainWindowViewModel : ObservableObject
 
     private async void OnSessionEnded()
     {
-        IsAuthenticated = false;
-        IsLocked = false;
-        UnlockPassword = string.Empty;
-        UnlockErrorMessage = string.Empty;
-        await LoginViewModel.InitializeAsync();
-        CurrentViewModel = LoginViewModel;
+        try
+        {
+            IsAuthenticated = false;
+            IsLocked = false;
+            UnlockPassword = string.Empty;
+            UnlockErrorMessage = string.Empty;
+            await LoginViewModel.InitializeAsync();
+            CurrentViewModel = LoginViewModel;
+        }
+        catch (Exception ex)
+        {
+            LoginViewModel.ErrorMessage = $"Erreur lors de la déconnexion : {ex.Message}";
+        }
     }
 
     [RelayCommand]

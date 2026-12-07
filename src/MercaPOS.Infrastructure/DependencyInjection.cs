@@ -14,7 +14,7 @@ public static class DependencyInjection
         this IServiceCollection services,
         string sqliteConnectionString)
     {
-        services.AddDbContext<MercaPosDbContext>(options =>
+        services.AddDbContextFactory<MercaPosDbContext>(options =>
             options.UseSqlite(sqliteConnectionString));
 
         services.AddSingleton<IClock, SystemClock>();

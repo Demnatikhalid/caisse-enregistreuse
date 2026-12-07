@@ -10,24 +10,28 @@ namespace MercaPOS.Infrastructure.Persistence;
 /// </summary>
 public sealed class DatabaseInitializer
 {
-    private readonly MercaPosDbContext _db;
+    private readonly IDbContextFactory<MercaPosDbContext> _dbFactory;
     private readonly IPasswordHasher _passwordHasher;
     private readonly IClock _clock;
 
-    public DatabaseInitializer(MercaPosDbContext db, IPasswordHasher passwordHasher, IClock clock)
+    public DatabaseInitializer(
+        IDbContextFactory<MercaPosDbContext> dbFactory,
+        IPasswordHasher passwordHasher,
+        IClock clock)
     {
-        _db = db;
+        _dbFactory = dbFactory;
         _passwordHasher = passwordHasher;
         _clock = clock;
     }
 
     public async Task InitializeAsync(bool seedDefaultUsers = true, CancellationToken ct = default)
     {
-        await _db.Database.MigrateAsync(ct);
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        await db.Database.MigrateAsync(ct);
 
-        if (!await _db.StoreSettings.AnyAsync(ct))
+        if (!await db.StoreSettings.AnyAsync(ct))
         {
-            await _db.StoreSettings.AddAsync(new StoreSettings
+            await db.StoreSettings.AddAsync(new StoreSettings
             {
                 Id = Guid.NewGuid(),
                 StoreName = "MercaPOS Store",
@@ -47,7 +51,7 @@ public sealed class DatabaseInitializer
             }, ct);
         }
 
-        if (seedDefaultUsers && !await _db.Users.AnyAsync(ct))
+        if (seedDefaultUsers && !await db.Users.AnyAsync(ct))
         {
             var now = _clock.UtcNow;
             var initialUsers = new[]
@@ -87,8 +91,8 @@ public sealed class DatabaseInitializer
                 }
             };
 
-            await _db.Users.AddRangeAsync(initialUsers, ct);
-            await _db.AuditLogs.AddAsync(new AuditLogEntry
+            await db.Users.AddRangeAsync(initialUsers, ct);
+            await db.AuditLogs.AddAsync(new AuditLogEntry
             {
                 Id = Guid.NewGuid(),
                 OccurredAtUtc = now,
@@ -99,6 +103,6 @@ public sealed class DatabaseInitializer
             }, ct);
         }
 
-        await _db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(ct);
     }
 }
