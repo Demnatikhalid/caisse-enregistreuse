@@ -6,6 +6,18 @@
              xmlns:mv="clr-namespace:MercaPOS.Desktop.Views.Modules"
              Background="{StaticResource PageBackgroundBrush}">
     <UserControl.Resources>
+        <DataTemplate DataType="{x:Type mvm:PosModuleViewModel}">
+            <mv:PosModuleView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type mvm:HeldCartsModuleViewModel}">
+            <mv:HeldCartsModuleView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type mvm:SalesHistoryModuleViewModel}">
+            <mv:SalesHistoryModuleView />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type mvm:ProductsModuleViewModel}">
+            <mv:ProductsModuleView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type mvm:EmployeesModuleViewModel}">
             <mv:EmployeesModuleView />
         </DataTemplate>

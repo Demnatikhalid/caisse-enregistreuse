@@ -12,18 +12,18 @@ public sealed class NavigationCatalogService : INavigationCatalogService
 
     private static readonly IReadOnlyList<NavigationModuleDescriptor> CashierModules =
     [
-        new("pos.register", "Caisse", "Vente rapide, scan & encaissement", "PosIcon", PermissionCode.PosSell, false),
-        new("pos.held", "Ventes en attente", "Reprendre un ticket suspendu", "PauseIcon", PermissionCode.PosHoldResume, false),
-        new("pos.history", "Mon historique", "Consulter mes tickets autorisés", "HistoryIcon", PermissionCode.PosViewOwnHistory, false),
+        new("pos.register", "Caisse", "Vente rapide, scan & encaissement", "PosIcon", PermissionCode.PosSell, true),
+        new("pos.held", "Ventes en attente", "Reprendre un ticket suspendu", "PauseIcon", PermissionCode.PosHoldResume, true),
+        new("pos.history", "Mon historique", "Consulter mes tickets autorisés", "HistoryIcon", PermissionCode.PosViewOwnHistory, true),
         new("session.overview", "Ma session", "État de session et raccourcis sécurité", "ShieldIcon", null, true)
     ];
 
     private static readonly IReadOnlyList<NavigationModuleDescriptor> AdminModules =
     [
         new("admin.dashboard", "Dashboard", "Vue d'ensemble et indicateurs réels", "DashboardIcon", PermissionCode.DashboardView, false),
-        new("admin.products", "Produits & Catégories", "Catalogue, prix et codes-barres", "PackageIcon", PermissionCode.ProductsManage, false),
+        new("admin.products", "Produits & Catégories", "Catalogue, prix et codes-barres", "PackageIcon", PermissionCode.ProductsManage, true),
         new("admin.stock", "Stocks", "Mouvements, seuils et inventaire", "BoxesIcon", PermissionCode.StockView, false),
-        new("admin.sales", "Ventes & Historique", "Tickets, annulations et retours", "ReceiptIcon", PermissionCode.PosViewAllHistory, false),
+        new("admin.sales", "Ventes & Historique", "Tickets, annulations et retours", "ReceiptIcon", PermissionCode.PosViewAllHistory, true),
         new("admin.customers", "Clients & Fournisseurs", "Fichiers tiers et historiques", "UsersIcon", PermissionCode.CustomersManage, false),
         new("admin.employees", "Employés & Permissions", "Comptes, rôles et droits d'accès", "ShieldIcon", PermissionCode.EmployeesManage, true),
         new("admin.promotions", "Promotions & Dépenses", "Offres commerciales et charges", "TagIcon", PermissionCode.PromotionsManage, false),

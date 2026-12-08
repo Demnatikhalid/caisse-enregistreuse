@@ -85,6 +85,10 @@ public partial class App : System.Windows.Application
 
         services.AddSingleton<ILicenseStatusProvider, LocalLicenseStatusProvider>();
 
+        services.AddTransient<PosModuleViewModel>();
+        services.AddTransient<HeldCartsModuleViewModel>();
+        services.AddTransient<SalesHistoryModuleViewModel>();
+        services.AddTransient<ProductsModuleViewModel>();
         services.AddTransient<EmployeesModuleViewModel>();
         services.AddTransient<StoreSettingsModuleViewModel>();
         services.AddTransient<AuditLogModuleViewModel>();

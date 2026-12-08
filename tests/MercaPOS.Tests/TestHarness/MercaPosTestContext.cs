@@ -64,6 +64,10 @@ public sealed class MercaPosTestContext : IAsyncDisposable
         services.AddSingleton<IClock>(clock);
         services.AddSingleton<ILicenseStatusProvider, LocalLicenseStatusProvider>();
 
+        services.AddTransient<PosModuleViewModel>();
+        services.AddTransient<HeldCartsModuleViewModel>();
+        services.AddTransient<SalesHistoryModuleViewModel>();
+        services.AddTransient<ProductsModuleViewModel>();
         services.AddTransient<EmployeesModuleViewModel>();
         services.AddTransient<StoreSettingsModuleViewModel>();
         services.AddTransient<AuditLogModuleViewModel>();
@@ -87,6 +91,9 @@ public sealed class MercaPosTestContext : IAsyncDisposable
     public IUserManagementService Users => Services.GetRequiredService<IUserManagementService>();
     public IStoreSettingsService Settings => Services.GetRequiredService<IStoreSettingsService>();
     public IAuditService Audit => Services.GetRequiredService<IAuditService>();
+    public ICatalogService Catalog => Services.GetRequiredService<ICatalogService>();
+    public IPosSaleService PosSale => Services.GetRequiredService<IPosSaleService>();
+    public IReceiptFormatter ReceiptFormatter => Services.GetRequiredService<IReceiptFormatter>();
     public INavigationCatalogService Navigation => Services.GetRequiredService<INavigationCatalogService>();
     public ICurrentSessionContext Session => Services.GetRequiredService<ICurrentSessionContext>();
     public MainWindowViewModel MainWindowVm => Services.GetRequiredService<MainWindowViewModel>();

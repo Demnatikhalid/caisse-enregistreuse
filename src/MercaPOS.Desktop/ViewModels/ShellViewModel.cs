@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 using MercaPOS.Application.DTOs;
 using MercaPOS.Application.Interfaces;
 using MercaPOS.Desktop.ViewModels.Modules;
+using MercaPOS.Domain.Entities;
 using MercaPOS.Domain.Enums;
 using MercaPOS.Domain.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
@@ -38,6 +39,9 @@ public partial class ShellViewModel : ObservableObject
     private readonly IServiceProvider _serviceProvider;
     private readonly Action _onSessionEnded;
     private readonly Action _onSessionLocked;
+
+    public Func<PaymentDialogViewModel, bool>? RequestPaymentDialog { get; set; }
+    public Action<Sale, StoreSettings, TicketPaperWidth>? RequestReceiptPreview { get; set; }
 
     [ObservableProperty]
     private string _storeName = "MercaPOS";
@@ -121,6 +125,12 @@ public partial class ShellViewModel : ObservableObject
         CurrentDateText = now.ToString("dd/MM/yyyy");
     }
 
+    public Task NavigateToModuleKeyAsync(string moduleKey)
+    {
+        var target = NavigationItems.FirstOrDefault(n => n.Key == moduleKey);
+        return target is not null ? SelectModuleAsync(target) : Task.CompletedTask;
+    }
+
     [RelayCommand]
     private async Task SelectModuleAsync(NavigationItemViewModel? item)
     {
@@ -137,6 +147,10 @@ public partial class ShellViewModel : ObservableObject
 
         ActiveModuleViewModel = item.Key switch
         {
+            "pos.register" => await LoadPosModuleAsync(),
+            "pos.held" => await LoadHeldCartsModuleAsync(),
+            "pos.history" or "admin.sales" => await LoadSalesHistoryModuleAsync(),
+            "admin.products" => await CreateAndLoadAsync<ProductsModuleViewModel>(),
             "admin.employees" => await CreateAndLoadAsync<EmployeesModuleViewModel>(),
             "admin.settings" or "tech.settings" or "tech.setup" => await CreateAndLoadAsync<StoreSettingsModuleViewModel>(),
             "admin.audit" => await CreateAndLoadAsync<AuditLogModuleViewModel>(),
@@ -144,6 +158,32 @@ public partial class ShellViewModel : ObservableObject
             "tech.diagnostics" or "tech.license" => await CreateAndLoadAsync<DiagnosticsModuleViewModel>(),
             _ => new RoadmapModuleViewModel(item.Descriptor)
         };
+    }
+
+    private async Task<PosModuleViewModel> LoadPosModuleAsync()
+    {
+        var vm = _serviceProvider.GetRequiredService<PosModuleViewModel>();
+        vm.RequestPaymentDialog = RequestPaymentDialog;
+        vm.RequestReceiptPreview = RequestReceiptPreview;
+        vm.RequestNavigateToHeldCarts = () => _ = NavigateToModuleKeyAsync("pos.held");
+        await vm.InitializeAsync();
+        return vm;
+    }
+
+    private async Task<HeldCartsModuleViewModel> LoadHeldCartsModuleAsync()
+    {
+        var vm = _serviceProvider.GetRequiredService<HeldCartsModuleViewModel>();
+        vm.RequestNavigateToPos = () => NavigateToModuleKeyAsync("pos.register");
+        await vm.InitializeAsync();
+        return vm;
+    }
+
+    private async Task<SalesHistoryModuleViewModel> LoadSalesHistoryModuleAsync()
+    {
+        var vm = _serviceProvider.GetRequiredService<SalesHistoryModuleViewModel>();
+        vm.RequestReceiptPreview = RequestReceiptPreview;
+        await vm.InitializeAsync();
+        return vm;
     }
 
     private async Task<T> CreateAndLoadAsync<T>() where T : ObservableObject, IAsyncInitializableModule

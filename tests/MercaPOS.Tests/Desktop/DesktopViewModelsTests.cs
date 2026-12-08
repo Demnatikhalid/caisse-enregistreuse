@@ -78,4 +78,55 @@ public class DesktopViewModelsTests
         var diagVm = Assert.IsType<DiagnosticsModuleViewModel>(mainVm.ShellViewModel.ActiveModuleViewModel);
         Assert.False(string.IsNullOrWhiteSpace(diagVm.RuntimeVersion));
     }
+
+    [Fact]
+    public async Task PosViewModel_ScansBarcode_AddsProduct_AndAdminCanCreateProduct()
+    {
+        await using var ctx = await MercaPosTestContext.CreateAsync();
+        var mainVm = ctx.MainWindowVm;
+        await mainVm.InitializeAsync();
+
+        // Admin crée un nouveau produit
+        mainVm.LoginViewModel.Username = "admin";
+        mainVm.LoginViewModel.Password = "Admin@2026!";
+        await mainVm.LoginViewModel.LoginCommand.ExecuteAsync(null);
+        for (var i = 0; i < 30 && mainVm.CurrentViewModel is not ShellViewModel; i++)
+        {
+            await Task.Delay(50);
+        }
+
+        var prodNav = mainVm.ShellViewModel.NavigationItems.First(n => n.Key == "admin.products");
+        await mainVm.ShellViewModel.SelectModuleCommand.ExecuteAsync(prodNav);
+        var prodVm = Assert.IsType<ProductsModuleViewModel>(mainVm.ShellViewModel.ActiveModuleViewModel);
+
+        prodVm.NewProductCommand.Execute(null);
+        prodVm.ProductName = "Eau Ain Saiss 1.5L";
+        prodVm.Barcode = "6111035999888";
+        prodVm.SalePrice = 6.50m;
+        prodVm.StockQuantity = 20m;
+        await prodVm.SaveProductCommand.ExecuteAsync(null);
+        Assert.Contains(prodVm.Products, p => p.Barcode == "6111035999888");
+
+        // Caissier scanne ce nouveau produit dans la Caisse
+        await mainVm.ShellViewModel.LogoutCommand.ExecuteAsync(null);
+        for (var i = 0; i < 30 && mainVm.CurrentViewModel is not LoginViewModel; i++)
+        {
+            await Task.Delay(50);
+        }
+
+        mainVm.LoginViewModel.Username = "caissier";
+        mainVm.LoginViewModel.Password = "Caissier@2026!";
+        await mainVm.LoginViewModel.LoginCommand.ExecuteAsync(null);
+        for (var i = 0; i < 30 && mainVm.CurrentViewModel is not ShellViewModel; i++)
+        {
+            await Task.Delay(50);
+        }
+
+        var posVm = Assert.IsType<PosModuleViewModel>(mainVm.ShellViewModel.ActiveModuleViewModel);
+        posVm.SearchQuery = "6111035999888";
+        await posVm.SubmitScanOrSearchCommand.ExecuteAsync(null);
+
+        Assert.Single(posVm.CartItems);
+        Assert.Equal(6.50m, posVm.TotalAmount);
+    }
 }

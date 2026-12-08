@@ -1,0 +1,45 @@
+<Window x:Class="MercaPOS.Desktop.Views.Dialogs.ReceiptPreviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Aperçu du ticket — MercaPOS"
+        Width="480"
+        Height="660"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBackgroundBrush}">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="Aperçu ticket thermique" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="Btn58" Style="{StaticResource SecondaryButtonStyle}" Content="58 mm" Click="Btn58_Click" Margin="0,0,8,0" />
+                <Button x:Name="Btn80" Style="{StaticResource SecondaryButtonStyle}" Content="80 mm" Click="Btn80_Click" />
+            </StackPanel>
+        </Grid>
+
+        <Border Grid.Row="1" Style="{StaticResource CardBorderStyle}" Padding="14">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <TextBlock x:Name="ReceiptTextBlock"
+                           FontFamily="Consolas, Courier New"
+                           FontSize="12.5"
+                           Foreground="{StaticResource TextPrimaryBrush}"
+                           HorizontalAlignment="Center" />
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition Width="1.4*" />
+            </Grid.ColumnDefinitions>
+
+            <Button Grid.Column="0" Style="{StaticResource SecondaryButtonStyle}" Content="Fermer" IsCancel="True" MinHeight="42" />
+            <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Content="Imprimer le ticket" Click="Print_Click" MinHeight="42" />
+        </Grid>
+    </Grid>
+</Window>

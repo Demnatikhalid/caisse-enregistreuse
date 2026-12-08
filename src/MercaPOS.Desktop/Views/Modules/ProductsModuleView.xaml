@@ -1,0 +1,161 @@
+<UserControl x:Class="MercaPOS.Desktop.Views.Modules.ProductsModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.25*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Liste produits -->
+        <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="10" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="8" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0"
+                             Style="{StaticResource ModernTextBoxStyle}"
+                             Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Rechercher par nom, code-barres ou référence" />
+                    <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Content="+ Nouveau produit" Command="{Binding NewProductCommand}" />
+                    <Button Grid.Column="4" Style="{StaticResource SecondaryButtonStyle}" Content="Actualiser" Command="{Binding RefreshProductsCommand}" />
+                </Grid>
+
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding Products}"
+                          SelectedItem="{Binding SelectedProduct}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          BorderBrush="{StaticResource BorderSubtleBrush}"
+                          BorderThickness="1"
+                          RowHeight="36">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="*" />
+                        <DataGridTextColumn Header="Code-barres" Binding="{Binding Barcode}" Width="125" />
+                        <DataGridTextColumn Header="Catégorie" Binding="{Binding Category.Name}" Width="105" />
+                        <DataGridTextColumn Header="Prix (DH)" Binding="{Binding SalePrice, StringFormat={}{0:0.00}}" Width="85" />
+                        <DataGridTextColumn Header="Stock" Binding="{Binding StockQuantity, StringFormat={}{0:0.###}}" Width="70" />
+                        <DataGridCheckBoxColumn Header="Actif" Binding="{Binding IsActive, Mode=OneWay}" Width="55" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <!-- Formulaire produit + ajout catégorie -->
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="Fiche produit" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="Nom du produit *" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding ProductName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Code-barres (optionnel)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Référence" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="Catégorie *" Style="{StaticResource FieldLabelStyle}" />
+                        <ComboBox ItemsSource="{Binding Categories}"
+                                  SelectedItem="{Binding SelectedCategory}"
+                                  DisplayMemberPath="Name"
+                                  MinHeight="42"
+                                  Margin="0,0,0,12" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Prix d'achat (DH)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding PurchasePrice}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Prix de vente (DH) *" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding SalePrice}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Stock initial" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding StockQuantity}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Seuil alerte" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding MinStockAlert}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="Unité" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding Unit}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <CheckBox Content="Suivi de stock" IsChecked="{Binding TrackStock}" VerticalAlignment="Center" />
+                            <CheckBox Content="Produit actif en caisse" IsChecked="{Binding IsActive}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,10"
+                                   Visibility="{Binding StatusMessage, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+
+                        <Button Style="{StaticResource SuccessButtonStyle}" Content="Enregistrer le produit" Command="{Binding SaveProductCommand}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource CardBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="Ajouter une catégorie" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox Grid.Column="0" Style="{StaticResource ModernTextBoxStyle}" Text="{Binding NewCategoryName, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Content="Ajouter" Command="{Binding AddCategoryCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

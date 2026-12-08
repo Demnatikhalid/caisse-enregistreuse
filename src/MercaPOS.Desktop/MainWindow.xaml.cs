@@ -4,13 +4,16 @@ using System.Windows;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Threading;
+using MercaPOS.Application.Interfaces;
 using MercaPOS.Desktop.ViewModels;
+using MercaPOS.Desktop.Views.Dialogs;
 
 namespace MercaPOS.Desktop;
 
 public partial class MainWindow : Window
 {
     private readonly MainWindowViewModel _viewModel;
+    private readonly IReceiptFormatter _receiptFormatter;
     private readonly DispatcherTimer _timer;
 
     [DllImport("user32.dll")]
@@ -21,12 +24,25 @@ public partial class MainWindow : Window
 
     private const int SwShowNormal = 1;
 
-    public MainWindow(MainWindowViewModel viewModel)
+    public MainWindow(MainWindowViewModel viewModel, IReceiptFormatter receiptFormatter)
     {
         InitializeComponent();
         _viewModel = viewModel;
+        _receiptFormatter = receiptFormatter;
         DataContext = _viewModel;
         _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+
+        _viewModel.ShellViewModel.RequestPaymentDialog = paymentVm =>
+        {
+            var dialog = new PaymentDialog(paymentVm) { Owner = this };
+            return dialog.ShowDialog() == true;
+        };
+
+        _viewModel.ShellViewModel.RequestReceiptPreview = (sale, settings, width) =>
+        {
+            var preview = new ReceiptPreviewDialog(sale, settings, width, _receiptFormatter) { Owner = this };
+            preview.ShowDialog();
+        };
 
         AdaptToWorkArea();
 

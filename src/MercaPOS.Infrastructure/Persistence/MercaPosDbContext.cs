@@ -15,6 +15,14 @@ public sealed class MercaPosDbContext : DbContext
     public DbSet<StoreSettings> StoreSettings => Set<StoreSettings>();
     public DbSet<AuditLogEntry> AuditLogs => Set<AuditLogEntry>();
 
+    public DbSet<Category> Categories => Set<Category>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<StockMovement> StockMovements => Set<StockMovement>();
+    public DbSet<Sale> Sales => Set<Sale>();
+    public DbSet<SaleLine> SaleLines => Set<SaleLine>();
+    public DbSet<Payment> Payments => Set<Payment>();
+    public DbSet<HeldCart> HeldCarts => Set<HeldCart>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -86,6 +94,117 @@ public sealed class MercaPosDbContext : DbContext
             entity.Property(a => a.Details).HasMaxLength(1000);
             entity.Property(a => a.Outcome).HasConversion<int>().IsRequired();
             entity.HasIndex(a => a.OccurredAtUtc);
+        });
+
+        modelBuilder.Entity<Category>(entity =>
+        {
+            entity.ToTable("Categories");
+            entity.HasKey(c => c.Id);
+            entity.Property(c => c.Name).HasMaxLength(100).IsRequired();
+            entity.Property(c => c.ColorHex).HasMaxLength(20).IsRequired();
+            entity.HasIndex(c => c.Name).IsUnique();
+        });
+
+        modelBuilder.Entity<Product>(entity =>
+        {
+            entity.ToTable("Products");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Barcode).HasMaxLength(64);
+            entity.Property(p => p.Reference).HasMaxLength(64).IsRequired();
+            entity.Property(p => p.Name).HasMaxLength(180).IsRequired();
+            entity.Property(p => p.Description).HasMaxLength(500);
+            entity.Property(p => p.PurchasePrice).HasPrecision(18, 2);
+            entity.Property(p => p.SalePrice).HasPrecision(18, 2);
+            entity.Property(p => p.StockQuantity).HasPrecision(18, 3);
+            entity.Property(p => p.MinStockAlert).HasPrecision(18, 3);
+            entity.Property(p => p.Unit).HasMaxLength(30).IsRequired();
+            entity.Property(p => p.VatRate).HasPrecision(5, 2);
+            entity.Property(p => p.ImagePath).HasMaxLength(500);
+            entity.HasIndex(p => p.Barcode).IsUnique();
+            entity.HasIndex(p => p.Reference).IsUnique();
+            entity.HasIndex(p => p.Name);
+            entity.HasOne(p => p.Category)
+                  .WithMany(c => c.Products)
+                  .HasForeignKey(p => p.CategoryId)
+                  .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<StockMovement>(entity =>
+        {
+            entity.ToTable("StockMovements");
+            entity.HasKey(m => m.Id);
+            entity.Property(m => m.MovementType).HasConversion<int>().IsRequired();
+            entity.Property(m => m.QuantityDelta).HasPrecision(18, 3);
+            entity.Property(m => m.QuantityBefore).HasPrecision(18, 3);
+            entity.Property(m => m.QuantityAfter).HasPrecision(18, 3);
+            entity.Property(m => m.Reason).HasMaxLength(300).IsRequired();
+            entity.Property(m => m.Username).HasMaxLength(80);
+            entity.HasIndex(m => m.OccurredAtUtc);
+            entity.HasOne(m => m.Product)
+                  .WithMany(p => p.StockMovements)
+                  .HasForeignKey(m => m.ProductId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Sale>(entity =>
+        {
+            entity.ToTable("Sales");
+            entity.HasKey(s => s.Id);
+            entity.Property(s => s.TicketNumber).HasMaxLength(40).IsRequired();
+            entity.Property(s => s.CashierName).HasMaxLength(150).IsRequired();
+            entity.Property(s => s.Subtotal).HasPrecision(18, 2);
+            entity.Property(s => s.DiscountAmount).HasPrecision(18, 2);
+            entity.Property(s => s.TaxAmount).HasPrecision(18, 2);
+            entity.Property(s => s.TotalAmount).HasPrecision(18, 2);
+            entity.Property(s => s.AmountTendered).HasPrecision(18, 2);
+            entity.Property(s => s.ChangeDue).HasPrecision(18, 2);
+            entity.Property(s => s.PrimaryPaymentMethod).HasConversion<int>().IsRequired();
+            entity.Property(s => s.Status).HasConversion<int>().IsRequired();
+            entity.Property(s => s.Notes).HasMaxLength(400);
+            entity.HasIndex(s => s.TicketNumber).IsUnique();
+            entity.HasIndex(s => s.OccurredAtUtc);
+        });
+
+        modelBuilder.Entity<SaleLine>(entity =>
+        {
+            entity.ToTable("SaleLines");
+            entity.HasKey(l => l.Id);
+            entity.Property(l => l.ProductName).HasMaxLength(180).IsRequired();
+            entity.Property(l => l.Barcode).HasMaxLength(64);
+            entity.Property(l => l.Quantity).HasPrecision(18, 3);
+            entity.Property(l => l.UnitPrice).HasPrecision(18, 2);
+            entity.Property(l => l.DiscountAmount).HasPrecision(18, 2);
+            entity.Property(l => l.VatRate).HasPrecision(5, 2);
+            entity.Property(l => l.TaxAmount).HasPrecision(18, 2);
+            entity.Property(l => l.LineTotal).HasPrecision(18, 2);
+            entity.HasOne(l => l.Sale)
+                  .WithMany(s => s.Lines)
+                  .HasForeignKey(l => l.SaleId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Payment>(entity =>
+        {
+            entity.ToTable("Payments");
+            entity.HasKey(p => p.Id);
+            entity.Property(p => p.Method).HasConversion<int>().IsRequired();
+            entity.Property(p => p.Amount).HasPrecision(18, 2);
+            entity.Property(p => p.Reference).HasMaxLength(100);
+            entity.HasOne(p => p.Sale)
+                  .WithMany(s => s.Payments)
+                  .HasForeignKey(p => p.SaleId)
+                  .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<HeldCart>(entity =>
+        {
+            entity.ToTable("HeldCarts");
+            entity.HasKey(h => h.Id);
+            entity.Property(h => h.Label).HasMaxLength(120).IsRequired();
+            entity.Property(h => h.CashierName).HasMaxLength(150).IsRequired();
+            entity.Property(h => h.TotalAmount).HasPrecision(18, 2);
+            entity.Property(h => h.PayloadJson).IsRequired();
+            entity.HasIndex(h => h.CreatedAtUtc);
         });
     }
 }
