@@ -188,17 +188,20 @@ public partial class PosModuleViewModel : ObservableObject, IAsyncInitializableM
         }
         else
         {
-            CartItems.Add(new CartLineViewModel(
+            var newLine = new CartLineViewModel(
                 product.Id,
                 product.Name,
                 product.Barcode,
+                product.Category?.Name ?? "Autres",
+                product.Category?.DisplayOrder ?? int.MaxValue,
                 product.SalePrice,
                 1m,
                 0m,
                 product.VatRate,
                 product.Unit,
                 false,
-                OnCartChanged));
+                OnCartChanged);
+            InsertCartLineSortedByCategory(newLine);
         }
 
         ShowSuccess($"Ajouté : {product.Name}");
@@ -232,10 +235,12 @@ public partial class PosModuleViewModel : ObservableObject, IAsyncInitializableM
             return;
         }
 
-        CartItems.Add(new CartLineViewModel(
+        InsertCartLineSortedByCategory(new CartLineViewModel(
             null,
             ManualItemName.Trim(),
             null,
+            "Article manuel",
+            int.MaxValue,
             ManualItemPrice,
             1m,
             0m,
@@ -387,10 +392,12 @@ public partial class PosModuleViewModel : ObservableObject, IAsyncInitializableM
         CartItems.Clear();
         foreach (var line in payload.Lines)
         {
-            CartItems.Add(new CartLineViewModel(
+            InsertCartLineSortedByCategory(new CartLineViewModel(
                 line.ProductId,
                 line.ProductName,
                 line.Barcode,
+                "Autres",
+                int.MaxValue,
                 line.UnitPrice,
                 line.Quantity,
                 line.LineDiscount,
@@ -402,6 +409,31 @@ public partial class PosModuleViewModel : ObservableObject, IAsyncInitializableM
 
         GlobalDiscount = payload.GlobalDiscount;
         RecalculateTotals();
+    }
+
+    private void InsertCartLineSortedByCategory(CartLineViewModel newLine)
+    {
+        var index = 0;
+        while (index < CartItems.Count)
+        {
+            var current = CartItems[index];
+            var orderCmp = current.CategoryDisplayOrder.CompareTo(newLine.CategoryDisplayOrder);
+            if (orderCmp > 0)
+            {
+                break;
+            }
+            if (orderCmp == 0)
+            {
+                var catCmp = string.Compare(current.CategoryName, newLine.CategoryName, StringComparison.OrdinalIgnoreCase);
+                if (catCmp > 0 || (catCmp == 0 && string.Compare(current.ProductName, newLine.ProductName, StringComparison.OrdinalIgnoreCase) > 0))
+                {
+                    break;
+                }
+            }
+            index++;
+        }
+
+        CartItems.Insert(index, newLine);
     }
 
     private void RecalculateTotals()

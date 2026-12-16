@@ -128,5 +128,16 @@ public class DesktopViewModelsTests
 
         Assert.Single(posVm.CartItems);
         Assert.Equal(6.50m, posVm.TotalAmount);
+
+        // Scan d'un produit d'une catégorie supérieure (Informatique, DisplayOrder=5) puis d'une catégorie inférieure (Épicerie, DisplayOrder=2)
+        posVm.SearchQuery = "6111035000502"; // Informatique
+        await posVm.SubmitScanOrSearchCommand.ExecuteAsync(null);
+        posVm.SearchQuery = "6111035000201"; // Épicerie
+        await posVm.SubmitScanOrSearchCommand.ExecuteAsync(null);
+
+        Assert.Equal(3, posVm.CartItems.Count);
+        Assert.Equal("Boissons", posVm.CartItems[0].CategoryName);
+        Assert.Equal("Épicerie", posVm.CartItems[1].CategoryName);
+        Assert.Equal("Informatique", posVm.CartItems[2].CategoryName);
     }
 }

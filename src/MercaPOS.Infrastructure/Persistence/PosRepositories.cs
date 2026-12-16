@@ -85,7 +85,9 @@ public sealed class ProductRepository : IProductRepository
         }
 
         return await q
-            .OrderBy(p => p.Name)
+            .OrderBy(p => p.Category != null ? p.Category.DisplayOrder : int.MaxValue)
+            .ThenBy(p => p.Category != null ? p.Category.Name : string.Empty)
+            .ThenBy(p => p.Name)
             .Take(Math.Clamp(maxResults, 1, 500))
             .ToListAsync(ct);
     }

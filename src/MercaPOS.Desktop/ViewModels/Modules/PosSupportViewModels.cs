@@ -33,6 +33,8 @@ public sealed partial class CartLineViewModel : ObservableObject
     public Guid? ProductId { get; }
     public string ProductName { get; }
     public string? Barcode { get; }
+    public string CategoryName { get; }
+    public int CategoryDisplayOrder { get; }
     public string Unit { get; }
     public decimal VatRate { get; }
     public bool IsPriceModified { get; }
@@ -52,6 +54,8 @@ public sealed partial class CartLineViewModel : ObservableObject
         Guid? productId,
         string productName,
         string? barcode,
+        string categoryName,
+        int categoryDisplayOrder,
         decimal unitPrice,
         decimal quantity,
         decimal lineDiscount,
@@ -63,6 +67,8 @@ public sealed partial class CartLineViewModel : ObservableObject
         ProductId = productId;
         ProductName = productName;
         Barcode = barcode;
+        CategoryName = string.IsNullOrWhiteSpace(categoryName) ? "Autres" : categoryName;
+        CategoryDisplayOrder = categoryDisplayOrder;
         _unitPrice = PosPriceCalculator.RoundMoney(unitPrice);
         _quantity = PosPriceCalculator.RoundQuantity(quantity);
         _lineDiscount = PosPriceCalculator.RoundMoney(lineDiscount);
