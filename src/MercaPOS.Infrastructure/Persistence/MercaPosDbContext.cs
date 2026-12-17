@@ -22,6 +22,7 @@ public sealed class MercaPosDbContext : DbContext
     public DbSet<SaleLine> SaleLines => Set<SaleLine>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<HeldCart> HeldCarts => Set<HeldCart>();
+    public DbSet<CashClosureReport> CashClosureReports => Set<CashClosureReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -205,6 +206,27 @@ public sealed class MercaPosDbContext : DbContext
             entity.Property(h => h.TotalAmount).HasPrecision(18, 2);
             entity.Property(h => h.PayloadJson).IsRequired();
             entity.HasIndex(h => h.CreatedAtUtc);
+        });
+
+        modelBuilder.Entity<CashClosureReport>(entity =>
+        {
+            entity.ToTable("CashClosureReports");
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.ReportNumber).HasMaxLength(40).IsRequired();
+            entity.Property(r => r.ClosedByUsername).HasMaxLength(80).IsRequired();
+            entity.Property(r => r.GrossSalesTotal).HasPrecision(18, 2);
+            entity.Property(r => r.TotalDiscount).HasPrecision(18, 2);
+            entity.Property(r => r.TotalTax).HasPrecision(18, 2);
+            entity.Property(r => r.NetSalesTotal).HasPrecision(18, 2);
+            entity.Property(r => r.CashTotal).HasPrecision(18, 2);
+            entity.Property(r => r.CardTotal).HasPrecision(18, 2);
+            entity.Property(r => r.OtherTotal).HasPrecision(18, 2);
+            entity.Property(r => r.OpeningFloat).HasPrecision(18, 2);
+            entity.Property(r => r.DeclaredCash).HasPrecision(18, 2);
+            entity.Property(r => r.CashDifference).HasPrecision(18, 2);
+            entity.Property(r => r.Notes).HasMaxLength(400);
+            entity.HasIndex(r => r.ReportNumber).IsUnique();
+            entity.HasIndex(r => r.ClosedAtUtc);
         });
     }
 }

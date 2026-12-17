@@ -15,6 +15,9 @@
         <DataTemplate DataType="{x:Type mvm:SalesHistoryModuleViewModel}">
             <mv:SalesHistoryModuleView />
         </DataTemplate>
+        <DataTemplate DataType="{x:Type mvm:CashReportsModuleViewModel}">
+            <mv:CashReportsModuleView />
+        </DataTemplate>
         <DataTemplate DataType="{x:Type mvm:ProductsModuleViewModel}">
             <mv:ProductsModuleView />
         </DataTemplate>

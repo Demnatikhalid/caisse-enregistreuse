@@ -42,6 +42,7 @@ public partial class ShellViewModel : ObservableObject
 
     public Func<PaymentDialogViewModel, bool>? RequestPaymentDialog { get; set; }
     public Action<Sale, StoreSettings, TicketPaperWidth>? RequestReceiptPreview { get; set; }
+    public Action<CashReportSummaryDto, StoreSettings, TicketPaperWidth>? RequestReportPreview { get; set; }
 
     [ObservableProperty]
     private string _storeName = "MercaPOS";
@@ -150,6 +151,7 @@ public partial class ShellViewModel : ObservableObject
             "pos.register" => await LoadPosModuleAsync(),
             "pos.held" => await LoadHeldCartsModuleAsync(),
             "pos.history" or "admin.sales" => await LoadSalesHistoryModuleAsync(),
+            "pos.xzreports" or "admin.xzreports" => await LoadCashReportsModuleAsync(),
             "admin.products" => await CreateAndLoadAsync<ProductsModuleViewModel>(),
             "admin.employees" => await CreateAndLoadAsync<EmployeesModuleViewModel>(),
             "admin.settings" or "tech.settings" or "tech.setup" => await CreateAndLoadAsync<StoreSettingsModuleViewModel>(),
@@ -182,6 +184,14 @@ public partial class ShellViewModel : ObservableObject
     {
         var vm = _serviceProvider.GetRequiredService<SalesHistoryModuleViewModel>();
         vm.RequestReceiptPreview = RequestReceiptPreview;
+        await vm.InitializeAsync();
+        return vm;
+    }
+
+    private async Task<CashReportsModuleViewModel> LoadCashReportsModuleAsync()
+    {
+        var vm = _serviceProvider.GetRequiredService<CashReportsModuleViewModel>();
+        vm.RequestReportPreview = RequestReportPreview;
         await vm.InitializeAsync();
         return vm;
     }

@@ -44,6 +44,12 @@ public partial class MainWindow : Window
             preview.ShowDialog();
         };
 
+        _viewModel.ShellViewModel.RequestReportPreview = (report, settings, width) =>
+        {
+            var preview = new ReceiptPreviewDialog(report, settings, width, _receiptFormatter) { Owner = this };
+            preview.ShowDialog();
+        };
+
         AdaptToWorkArea();
 
         _timer = new DispatcherTimer

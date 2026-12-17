@@ -88,6 +88,7 @@ public partial class App : System.Windows.Application
         services.AddTransient<PosModuleViewModel>();
         services.AddTransient<HeldCartsModuleViewModel>();
         services.AddTransient<SalesHistoryModuleViewModel>();
+        services.AddTransient<CashReportsModuleViewModel>();
         services.AddTransient<ProductsModuleViewModel>();
         services.AddTransient<EmployeesModuleViewModel>();
         services.AddTransient<StoreSettingsModuleViewModel>();

@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddScoped<IProductRepository, ProductRepository>();
         services.AddScoped<IHeldCartRepository, HeldCartRepository>();
         services.AddScoped<ISaleRepository, SaleRepository>();
+        services.AddScoped<ICashReportRepository, CashReportRepository>();
 
         services.AddScoped<DatabaseInitializer>();
 

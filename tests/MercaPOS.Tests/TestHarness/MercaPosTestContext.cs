@@ -67,6 +67,7 @@ public sealed class MercaPosTestContext : IAsyncDisposable
         services.AddTransient<PosModuleViewModel>();
         services.AddTransient<HeldCartsModuleViewModel>();
         services.AddTransient<SalesHistoryModuleViewModel>();
+        services.AddTransient<CashReportsModuleViewModel>();
         services.AddTransient<ProductsModuleViewModel>();
         services.AddTransient<EmployeesModuleViewModel>();
         services.AddTransient<StoreSettingsModuleViewModel>();
@@ -93,6 +94,7 @@ public sealed class MercaPosTestContext : IAsyncDisposable
     public IAuditService Audit => Services.GetRequiredService<IAuditService>();
     public ICatalogService Catalog => Services.GetRequiredService<ICatalogService>();
     public IPosSaleService PosSale => Services.GetRequiredService<IPosSaleService>();
+    public ICashReportService CashReports => Services.GetRequiredService<ICashReportService>();
     public IReceiptFormatter ReceiptFormatter => Services.GetRequiredService<IReceiptFormatter>();
     public INavigationCatalogService Navigation => Services.GetRequiredService<INavigationCatalogService>();
     public ICurrentSessionContext Session => Services.GetRequiredService<ICurrentSessionContext>();

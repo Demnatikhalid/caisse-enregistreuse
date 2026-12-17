@@ -30,6 +30,7 @@ public interface IPosSaleService
 public interface IReceiptFormatter
 {
     string FormatTextReceipt(Sale sale, StoreSettings settings, TicketPaperWidth width);
+    string FormatCashReport(CashReportSummaryDto report, StoreSettings settings, TicketPaperWidth width);
 }
 
 /// <summary>

@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
+using MercaPOS.Application.DTOs;
 using MercaPOS.Application.Interfaces;
 using MercaPOS.Domain.Entities;
 using MercaPOS.Domain.Enums;
@@ -10,9 +11,8 @@ namespace MercaPOS.Desktop.Views.Dialogs;
 
 public partial class ReceiptPreviewDialog : Window
 {
-    private readonly Sale _sale;
-    private readonly StoreSettings _settings;
-    private readonly IReceiptFormatter _formatter;
+    private readonly string _jobTitle;
+    private readonly Func<TicketPaperWidth, string> _renderContent;
     private TicketPaperWidth _currentWidth;
 
     public ReceiptPreviewDialog(
@@ -20,18 +20,35 @@ public partial class ReceiptPreviewDialog : Window
         StoreSettings settings,
         TicketPaperWidth initialWidth,
         IReceiptFormatter formatter)
+        : this($"Ticket {sale.TicketNumber}", initialWidth, w => formatter.FormatTextReceipt(sale, settings, w))
+    {
+    }
+
+    public ReceiptPreviewDialog(
+        CashReportSummaryDto report,
+        StoreSettings settings,
+        TicketPaperWidth initialWidth,
+        IReceiptFormatter formatter)
+        : this($"Rapport {report.ReportNumber}", initialWidth, w => formatter.FormatCashReport(report, settings, w))
+    {
+    }
+
+    private ReceiptPreviewDialog(
+        string jobTitle,
+        TicketPaperWidth initialWidth,
+        Func<TicketPaperWidth, string> renderContent)
     {
         InitializeComponent();
-        _sale = sale;
-        _settings = settings;
+        _jobTitle = jobTitle;
         _currentWidth = initialWidth;
-        _formatter = formatter;
+        _renderContent = renderContent;
+        Title = $"{jobTitle} — MercaPOS";
         RenderReceipt();
     }
 
     private void RenderReceipt()
     {
-        ReceiptTextBlock.Text = _formatter.FormatTextReceipt(_sale, _settings, _currentWidth);
+        ReceiptTextBlock.Text = _renderContent(_currentWidth);
         ReceiptTextBlock.FontSize = _currentWidth == TicketPaperWidth.Mm58 ? 11.5 : 12.5;
     }
 
@@ -57,7 +74,7 @@ public partial class ReceiptPreviewDialog : Window
                 return;
             }
 
-            var text = _formatter.FormatTextReceipt(_sale, _settings, _currentWidth);
+            var text = _renderContent(_currentWidth);
             var doc = new FlowDocument(new Paragraph(new Run(text)))
             {
                 FontFamily = new FontFamily("Consolas, Courier New"),
@@ -67,12 +84,12 @@ public partial class ReceiptPreviewDialog : Window
             };
 
             IDocumentPaginatorSource paginator = doc;
-            dialog.PrintDocument(paginator.DocumentPaginator, $"Ticket {_sale.TicketNumber}");
+            dialog.PrintDocument(paginator.DocumentPaginator, _jobTitle);
         }
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Erreur lors de l'impression du ticket :\n{ex.Message}",
+                $"Erreur lors de l'impression :\n{ex.Message}",
                 "Erreur d'impression",
                 MessageBoxButton.OK,
                 MessageBoxImage.Warning);

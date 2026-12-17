@@ -86,6 +86,50 @@ public sealed class ReceiptFormatter : IReceiptFormatter
         return sb.ToString();
     }
 
+    public string FormatCashReport(CashReportSummaryDto report, StoreSettings settings, TicketPaperWidth width)
+    {
+        var cols = width == TicketPaperWidth.Mm58 ? 32 : 48;
+        var sep = new string('-', cols);
+        var eq = new string('=', cols);
+        var currency = string.IsNullOrWhiteSpace(settings.CurrencySymbol) ? "DH" : settings.CurrencySymbol;
+        var title = report.IsZReport ? "RAPPORT Z (CLOTURE CAISSE)" : "RAPPORT X (ETAT EN COURS)";
+
+        var sb = new StringBuilder();
+        AppendCentered(sb, settings.StoreName.ToUpperInvariant(), cols);
+        AppendCentered(sb, title, cols);
+        sb.AppendLine(eq);
+        sb.AppendLine(FormatPair("Numéro :", report.ReportNumber, cols));
+        sb.AppendLine(FormatPair("Du :", report.PeriodStartUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture), cols));
+        sb.AppendLine(FormatPair("Au :", report.PeriodEndUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm", CultureInfo.InvariantCulture), cols));
+        sb.AppendLine(FormatPair("Par :", report.GeneratedBy, cols));
+        sb.AppendLine(sep);
+        sb.AppendLine(FormatPair("Tickets validés :", report.SalesCount.ToString(CultureInfo.InvariantCulture), cols));
+        sb.AppendLine(FormatPair("Annulations :", report.CancelledCount.ToString(CultureInfo.InvariantCulture), cols));
+        sb.AppendLine(FormatPair("Remboursements :", report.RefundedCount.ToString(CultureInfo.InvariantCulture), cols));
+        sb.AppendLine(sep);
+        sb.AppendLine(FormatPair("Brut :", $"{report.GrossSalesTotal:0.00} {currency}", cols));
+        sb.AppendLine(FormatPair("Remises :", $"-{report.TotalDiscount:0.00} {currency}", cols));
+        sb.AppendLine(FormatPair("TVA incluse :", $"{report.TotalTax:0.00} {currency}", cols));
+        sb.AppendLine(eq);
+        sb.AppendLine(FormatPair("TOTAL NET :", $"{report.NetSalesTotal:0.00} {currency}", cols));
+        sb.AppendLine(eq);
+        sb.AppendLine(FormatPair("Espèces :", $"{report.CashTotal:0.00} {currency}", cols));
+        sb.AppendLine(FormatPair("Carte bancaire :", $"{report.CardTotal:0.00} {currency}", cols));
+        sb.AppendLine(FormatPair("Autre :", $"{report.OtherTotal:0.00} {currency}", cols));
+        sb.AppendLine(sep);
+        sb.AppendLine(FormatPair("Fond de caisse :", $"{report.OpeningFloat:0.00} {currency}", cols));
+        sb.AppendLine(FormatPair("Espèces attendues :", $"{report.ExpectedCashInDrawer:0.00} {currency}", cols));
+        if (report.IsZReport)
+        {
+            sb.AppendLine(FormatPair("Espèces comptées :", $"{report.DeclaredCash:0.00} {currency}", cols));
+            sb.AppendLine(FormatPair("Ecart caisse :", $"{report.CashDifference:0.00} {currency}", cols));
+        }
+        sb.AppendLine(sep);
+        AppendCentered(sb, "MercaPOS - Votre commerce, notre priorité.", cols);
+
+        return sb.ToString();
+    }
+
     private static string FormatMethod(PaymentMethod method) => method switch
     {
         PaymentMethod.Cash => "Espèces",

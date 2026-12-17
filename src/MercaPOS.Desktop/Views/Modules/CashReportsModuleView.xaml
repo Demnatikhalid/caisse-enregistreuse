@@ -1,0 +1,168 @@
+<UserControl x:Class="MercaPOS.Desktop.Views.Modules.CashReportsModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="1.15*" />
+            <ColumnDefinition Width="20" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- Rapport X en cours & Clôture Z -->
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,16">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,16">
+                            <StackPanel>
+                                <TextBlock Text="Rapport X (État de caisse en cours)" Style="{StaticResource SectionTitleStyle}" />
+                                <TextBlock Text="{Binding CurrentReport.ReportNumber, StringFormat='Référence : {0}'}"
+                                           Style="{StaticResource SubtitleTextStyle}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Content="Actualiser X" Command="{Binding GenerateXReportCommand}" Margin="0,0,8,0" />
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Content="Aperçu / Imprimer" Command="{Binding PreviewCurrentReportCommand}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Background="{StaticResource PageBackgroundBrush}" CornerRadius="8" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Tickets validés" Style="{StaticResource SubtitleTextStyle}" FontSize="12" />
+                                    <TextBlock Text="{Binding CurrentReport.SalesCount, FallbackValue=0}" FontSize="22" FontWeight="Bold" Foreground="{StaticResource NavyBrush}" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Background="{StaticResource PageBackgroundBrush}" CornerRadius="8" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Espèces encaissées" Style="{StaticResource SubtitleTextStyle}" FontSize="12" />
+                                    <TextBlock FontSize="20" FontWeight="Bold" Foreground="{StaticResource GreenBrush}">
+                                        <Run Text="{Binding CurrentReport.CashTotal, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                                        <Run Text="{Binding CurrencySymbol, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="4" Background="{StaticResource PageBackgroundBrush}" CornerRadius="8" Padding="12">
+                                <StackPanel>
+                                    <TextBlock Text="Carte / Autre" Style="{StaticResource SubtitleTextStyle}" FontSize="12" />
+                                    <TextBlock FontSize="20" FontWeight="Bold" Foreground="{StaticResource PrimaryBlueBrush}">
+                                        <Run Text="{Binding CurrentReport.CardTotal, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                                        <Run Text="{Binding CurrencySymbol, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Border Background="{StaticResource NavyBrush}" CornerRadius="8" Padding="16,12">
+                            <Grid>
+                                <TextBlock Text="TOTAL NET PÉRIODE" FontSize="14" FontWeight="SemiBold" Foreground="White" VerticalAlignment="Center" />
+                                <TextBlock HorizontalAlignment="Right" FontSize="24" FontWeight="Bold" Foreground="{StaticResource TurquoiseBrush}">
+                                    <Run Text="{Binding CurrentReport.NetSalesTotal, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                                    <Run Text="{Binding CurrencySymbol, Mode=OneWay}" />
+                                </TextBlock>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Clôture Z (Admin / Responsable) -->
+                <Border Style="{StaticResource CardBorderStyle}"
+                        Visibility="{Binding CanCloseZReport, Converter={StaticResource BooleanToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="Clôture de caisse — Rapport Z" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,6" />
+                        <TextBlock Text="Archive définitivement la période en cours et démarre une nouvelle période."
+                                   Style="{StaticResource SubtitleTextStyle}"
+                                   Margin="0,0,0,16" />
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Fond de caisse initial (DH)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding OpeningFloat, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Espèces comptées en tiroir (DH)" Style="{StaticResource FieldLabelStyle}" />
+                                <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding DeclaredCash, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="Écart estimé :" Style="{StaticResource FieldLabelStyle}" VerticalAlignment="Center" />
+                            <TextBlock HorizontalAlignment="Right" FontSize="16" FontWeight="Bold" Foreground="{StaticResource PrimaryBlueBrush}">
+                                <Run Text="{Binding LiveCashDifference, Mode=OneWay, StringFormat={}{0:0.00}}" />
+                                <Run Text="{Binding CurrencySymbol, Mode=OneWay}" />
+                            </TextBlock>
+                        </Grid>
+
+                        <TextBlock Text="Notes de clôture (optionnel)" Style="{StaticResource FieldLabelStyle}" />
+                        <TextBox Style="{StaticResource ModernTextBoxStyle}" Text="{Binding ClosureNotes, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,14" />
+
+                        <TextBlock Text="{Binding StatusMessage}"
+                                   Foreground="{StaticResource GreenBrush}"
+                                   Margin="0,0,0,10"
+                                   TextWrapping="Wrap"
+                                   Visibility="{Binding StatusMessage, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+
+                        <Button Style="{StaticResource DangerButtonStyle}"
+                                Content="Effectuer la clôture Z"
+                                Command="{Binding CloseZReportCommand}" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Historique des Rapports Z -->
+        <Border Grid.Column="2"
+                Style="{StaticResource CardBorderStyle}"
+                Visibility="{Binding CanCloseZReport, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <TextBlock Text="Historique des clôtures Z" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="Actualiser" Command="{Binding RefreshZHistoryCommand}" HorizontalAlignment="Right" />
+                </Grid>
+
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding ZHistory}"
+                          SelectedItem="{Binding SelectedZReport}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          BorderBrush="{StaticResource BorderSubtleBrush}"
+                          BorderThickness="1"
+                          RowHeight="36">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="N° Rapport Z" Binding="{Binding ReportNumber}" Width="140" />
+                        <DataGridTextColumn Header="Clôturé le (UTC)" Binding="{Binding ClosedAtUtc, StringFormat='{}{0:dd/MM/yyyy HH:mm}'}" Width="130" />
+                        <DataGridTextColumn Header="Net (DH)" Binding="{Binding NetSalesTotal, StringFormat={}{0:0.00}}" Width="90" />
+                        <DataGridTextColumn Header="Écart" Binding="{Binding CashDifference, StringFormat={}{0:0.00}}" Width="75" />
+                    </DataGrid.Columns>
+                </DataGrid>
+
+                <Button Grid.Row="2"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        Content="Aperçu / Imprimer le Rapport Z sélectionné"
+                        Command="{Binding PreviewSelectedZReportCommand}"
+                        Margin="0,14,0,0" />
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

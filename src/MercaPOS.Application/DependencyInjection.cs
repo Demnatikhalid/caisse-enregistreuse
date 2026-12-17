@@ -22,6 +22,7 @@ public static class DependencyInjection
 
         services.AddScoped<ICatalogService, CatalogService>();
         services.AddScoped<IPosSaleService, PosSaleService>();
+        services.AddScoped<ICashReportService, CashReportService>();
 
         return services;
     }
